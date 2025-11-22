@@ -1,0 +1,356 @@
+services:
+
+  router1:
+    image: dc-alpine:3.19
+    container_name: dc_router1
+    restart: unless-stopped
+    hostname: router1
+    networks:
+      - default
+    cap_add:
+      - NET_ADMIN
+      - SYS_ADMIN
+    sysctls:
+      - net.ipv4.ip_forward=1
+      - net.ipv4.conf.all.forwarding=1
+    volumes:
+      - ./entrypoint.sh:/opt/datacenter/entrypoint.sh
+    entrypoint: ["/opt/datacenter/entrypoint.sh"]
+    tty: true
+    stdin_open: true
+
+  router2:
+    image: dc-alpine:3.19
+    container_name: dc_router2
+    restart: unless-stopped
+    hostname: router2
+    networks:
+      - default
+    cap_add:
+      - NET_ADMIN
+      - SYS_ADMIN
+    sysctls:
+      - net.ipv4.ip_forward=1
+      - net.ipv4.conf.all.forwarding=1
+    volumes:
+      - ./entrypoint.sh:/opt/datacenter/entrypoint.sh
+    entrypoint: ["/opt/datacenter/entrypoint.sh"]
+    tty: true
+    stdin_open: true
+
+  switch_mgmt:
+    image: dc-alpine:3.19
+    container_name: switch_mgmt
+    restart: unless-stopped
+    hostname: switch_mgmt
+    networks:
+      - default
+    cap_add:
+      - NET_ADMIN
+    volumes:
+      - ./entrypoint.sh:/opt/datacenter/entrypoint.sh
+    entrypoint: ["/opt/datacenter/entrypoint.sh"]
+    tty: true
+    stdin_open: true
+
+  switch_services:
+    image: dc-alpine:3.19
+    container_name: switch_services
+    restart: unless-stopped
+    hostname: switch_services
+    networks:
+      - default
+    cap_add:
+      - NET_ADMIN
+    volumes:
+      - ./entrypoint.sh:/opt/datacenter/entrypoint.sh
+    entrypoint: ["/opt/datacenter/entrypoint.sh"]
+    tty: true
+    stdin_open: true
+
+  switch_monitor:
+    image: dc-alpine:3.19
+    container_name: switch_monitor
+    restart: unless-stopped
+    hostname: switch_monitor
+    networks:
+      - default
+    cap_add:
+      - NET_ADMIN
+    volumes:
+      - ./entrypoint.sh:/opt/datacenter/entrypoint.sh
+    entrypoint: ["/opt/datacenter/entrypoint.sh"]
+    tty: true
+    stdin_open: true
+
+  switch_backup:
+    image: dc-alpine:3.19
+    container_name: switch_backup
+    restart: unless-stopped
+    hostname: switch_backup
+    networks:
+      - default
+    cap_add:
+      - NET_ADMIN
+    volumes:
+      - ./entrypoint.sh:/opt/datacenter/entrypoint.sh
+    entrypoint: ["/opt/datacenter/entrypoint.sh"]
+    tty: true
+    stdin_open: true
+
+  switch_clients:
+    image: dc-alpine:3.19
+    container_name: switch_clients
+    restart: unless-stopped
+    hostname: switch_clients
+    networks:
+      - default
+    cap_add:
+      - NET_ADMIN
+    volumes:
+      - ./entrypoint.sh:/opt/datacenter/entrypoint.sh
+    entrypoint: ["/opt/datacenter/entrypoint.sh"]
+    tty: true
+    stdin_open: true
+
+  srv-dns1:
+    image: dc-base:22.04
+    container_name: srv-dns1
+    restart: unless-stopped
+    hostname: dns1
+    networks:
+      - default
+    cap_add:
+      - NET_ADMIN
+      - SYS_ADMIN
+    volumes:
+      - ./config/dnsmasq_dns.conf:/etc/dnsmasq.conf:ro
+      - dns1_data:/var/lib/misc
+
+  srv-dns2:
+    image: dc-base:22.04
+    container_name: srv-dns2
+    restart: unless-stopped
+    hostname: dns2
+    networks:
+      - default
+    cap_add:
+      - NET_ADMIN
+      - SYS_ADMIN
+    volumes:
+      - ./config/dnsmasq_dns.conf:/etc/dnsmasq.conf:ro
+      - dns2_data:/var/lib/misc
+
+  srv-dhcp1:
+    image: dc-base:22.04
+    container_name: srv-dhcp1
+    restart: unless-stopped
+    hostname: dhcp1
+    networks:
+      - default
+    dns:
+      - 172.30.1.14
+      - 172.30.1.15
+    cap_add:
+      - NET_ADMIN
+      - SYS_ADMIN
+    volumes:
+      - ./config/dnsmasq_dhcp1.conf:/etc/dnsmasq.conf:ro
+      - ./config/keepalived_dhcp1.conf:/etc/keepalived/keepalived.conf:ro
+      - dhcp1_data:/var/lib/misc
+
+  srv-dhcp2:
+    image: dc-base:22.04
+    container_name: srv-dhcp2
+    restart: unless-stopped
+    hostname: dhcp2
+    networks:
+      - default
+    dns:
+      - 172.30.1.14
+      - 172.30.1.15
+    cap_add:
+      - NET_ADMIN
+      - SYS_ADMIN
+    volumes:
+      - ./config/dnsmasq_dhcp2.conf:/etc/dnsmasq.conf:ro
+      - ./config/keepalived_dhcp2.conf:/etc/keepalived/keepalived.conf:ro
+      - dhcp2_data:/var/lib/misc
+
+  srv1:
+    image: dc-base:22.04
+    container_name: srv1
+    restart: unless-stopped
+    hostname: srv1
+    networks:
+      - default
+    dns:
+      - 172.30.1.14
+      - 172.30.1.15
+    ports:
+      - "8081:80"
+      - "3307:3306"
+      - "636:636"
+      - "6389:389"
+      - "631:631"
+      - "1812:1812"
+      - "1813:1813"
+      - "2049:2049"
+    cap_add:
+      - NET_ADMIN
+      - SYS_ADMIN
+      - NET_RAW
+      - NET_BROADCAST
+      - SYS_TIME
+    volumes:
+      - ./entrypoint.sh:/opt/datacenter/entrypoint.sh
+      - ./config/smb.conf:/etc/samba/smb.conf:ro
+      - ./config/ldap-base.ldif:/opt/datacenter/ldap-base.ldif:ro
+      - ./config/keepalived_srv1.conf:/etc/keepalived/keepalived.conf:ro
+      - ./config/nginx-srv.conf:/etc/nginx/sites-available/default:ro
+      - ./config/ntp.conf:/etc/chrony/chrony.conf:ro
+      - ./config/radius-clients.conf:/etc/freeradius/3.0/clients.conf:ro
+      - ./config/cups-cupsd.conf:/etc/cups/cupsd.conf:ro
+      - ./config/exports.conf:/etc/exports:ro
+      - srv1_data:/srv
+      - srv1_www:/var/www/html
+      - srv1_nas:/srv/nas
+      - srv1_nfs:/srv/nfs
+      - srv1_mysql:/var/lib/mysql
+    entrypoint: ["/opt/datacenter/entrypoint.sh"]
+
+  srv2:
+    image: dc-base:22.04
+    container_name: srv2
+    restart: unless-stopped
+    hostname: srv2
+    networks:
+      - default
+    dns:
+      - 172.30.1.14
+      - 172.30.1.15
+    ports:
+      - "8082:80"
+      - "3308:3306"
+      - "6636:636"
+      - "7389:389"
+      - "6631:631"
+      - "6812:1812"
+      - "6813:1813"
+      - "6049:2049"
+    cap_add:
+      - NET_ADMIN
+      - SYS_ADMIN
+      - SYS_TIME
+    volumes:
+      - ./entrypoint.sh:/opt/datacenter/entrypoint.sh
+      - ./config/smb.conf:/etc/samba/smb.conf:ro
+      - ./config/ldap-base.ldif:/opt/datacenter/ldap-base.ldif:ro
+      - ./config/keepalived_srv2.conf:/etc/keepalived/keepalived.conf:ro
+      - ./config/nginx-srv.conf:/etc/nginx/sites-available/default:ro
+      - ./config/ntp.conf:/etc/chrony/chrony.conf:ro
+      - ./config/radius-clients.conf:/etc/freeradius/3.0/clients.conf:ro
+      - ./config/cups-cupsd.conf:/etc/cups/cupsd.conf:ro
+      - ./config/exports.conf:/etc/exports:ro
+      - srv2_data:/srv
+      - srv2_www:/var/www/html
+      - srv2_nas:/srv/nas
+      - srv2_nfs:/srv/nfs
+      - srv2_mysql:/var/lib/mysql
+    entrypoint: ["/opt/datacenter/entrypoint.sh"]
+
+  srv-monitor:
+    image: dc-base:22.04
+    container_name: srv-monitor
+    restart: unless-stopped
+    hostname: monitor
+    networks:
+      - default
+    cap_add:
+      - NET_ADMIN
+      - SYS_ADMIN
+    volumes:
+      - monitor_data:/var/lib/monitor
+
+  srv-backup:
+    image: dc-base:22.04
+    container_name: srv-backup
+    restart: unless-stopped
+    hostname: backup
+    networks:
+      - default
+    cap_add:
+      - NET_ADMIN
+      - SYS_ADMIN
+    volumes:
+      - backup_data:/var/lib/backup
+
+  webtop_xfce:
+    image: linuxserver/webtop:ubuntu-xfce
+    container_name: webtop_xfce
+    restart: unless-stopped
+    hostname: client-xfce
+    environment:
+      PUID: 1000
+      PGID: 1000
+      TZ: America/El_Salvador
+      PASSWORD: webtoppassword
+      CUSTOM_USER: user
+      KEYBOARD: es
+    networks:
+      - default
+    dns:
+      - 172.30.1.14
+      - 172.30.1.15
+    ports:
+      - "3001:3000"
+      - "3011:3001"
+    shm_size: "2gb"
+    cap_add:
+      - NET_ADMIN
+
+  webtop_kde:
+    image: linuxserver/webtop:ubuntu-kde
+    container_name: webtop_kde
+    restart: unless-stopped
+    hostname: client-kde
+    environment:
+      PUID: 1001
+      PGID: 1001
+      TZ: America/El_Salvador
+      PASSWORD: webtoppassword
+      CUSTOM_USER: user
+      KEYBOARD: es
+    networks:
+      - default
+    dns:
+      - 172.30.1.14
+      - 172.30.1.15
+    ports:
+      - "3002:3000"
+      - "3012:3001"
+    shm_size: "2gb"
+    cap_add:
+      - NET_ADMIN
+
+volumes:
+  srv1_data:
+  srv2_data:
+  srv1_www:
+  srv2_www:
+  srv1_nas:
+  srv2_nas:
+  srv1_nfs:
+  srv2_nfs:
+  srv1_mysql:
+  srv2_mysql:
+  monitor_data:
+  backup_data:
+  dhcp1_data:
+  dhcp2_data:
+  dns1_data:
+  dns2_data:
+
+networks:
+  default:
+    driver: bridge

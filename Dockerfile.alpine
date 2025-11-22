@@ -1,0 +1,28 @@
+FROM alpine:3.19
+ENV TZ=America/El_Salvador
+
+# Instalar herramientas básicas de red y routing
+RUN apk add --no-cache \
+    bash \
+    iptables \
+    ip6tables \
+    iproute2 \
+    iputils \
+    net-tools \
+    tcpdump \
+    bind-tools \
+    curl \
+    wget \
+    tzdata && \
+    cp /usr/share/zoneinfo/$TZ /etc/localtime && \
+    echo $TZ > /etc/timezone && \
+    apk del tzdata
+
+# Crear directorios necesarios
+RUN mkdir -p /opt/datacenter /var/log/datacenter
+
+# Copiar entrypoint
+COPY entrypoint.sh /opt/datacenter/entrypoint.sh
+RUN chmod +x /opt/datacenter/entrypoint.sh
+
+CMD ["/opt/datacenter/entrypoint.sh"]

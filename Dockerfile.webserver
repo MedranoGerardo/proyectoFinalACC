@@ -1,0 +1,35 @@
+FROM php:8.2-fpm
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+# Instalar dependencias del sistema
+RUN apt-get update && apt-get install -y \
+    nginx git unzip curl \
+    default-libmysqlclient-dev libzip-dev libpng-dev libjpeg-dev libfreetype6-dev \
+    mariadb-client-compat \
+    nodejs npm \
+    && docker-php-ext-configure gd --with-freetype --with-jpeg \
+    && docker-php-ext-install pdo pdo_mysql mysqli zip gd \
+    && apt-get clean && rm -rf /var/lib/apt/lists/*
+
+# Instalar Composer
+COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
+
+# Crear directorio de trabajo
+WORKDIR /var/www/html
+
+# Configurar NGINX
+RUN rm -f /etc/nginx/sites-enabled/default
+COPY nginx-laravel.conf /etc/nginx/sites-available/laravel
+RUN ln -s /etc/nginx/sites-available/laravel /etc/nginx/sites-enabled/
+
+# Configurar PHP-FPM para escuchar en 127.0.0.1:9000
+RUN sed -i 's/listen = .*/listen = 127.0.0.1:9000/' /usr/local/etc/php-fpm.d/www.conf
+
+# Script de inicio
+COPY start-webserver.sh /start-webserver.sh
+RUN chmod +x /start-webserver.sh
+
+EXPOSE 80
+
+CMD ["/start-webserver.sh"]

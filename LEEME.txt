@@ -1,0 +1,377 @@
+================================================
+  DATACENTER AUTOMÁTICO v3.0 - GUÍA RÁPIDA
+  Infraestructura con Alpine Linux + Ubuntu 22.04
+================================================
+
+ACCESO RÁPIDO:
+--------------
+• Webtop XFCE: http://localhost:3001 (pass: webtoppassword)
+  - IP: 172.30.4.100 (vlan_clients)
+• Webtop KDE:  http://localhost:3002 (pass: webtoppassword)
+  - IP: 172.30.4.101 (vlan_clients)
+• Laravel:     http://sidesi.test (desde Webtop) | http://localhost:8081 (directo)
+• SRV1:        http://172.30.1.20 (directo)
+• SRV2:        http://172.30.1.21 (directo)
+
+SCRIPTS DISPONIBLES:
+-------------------
+• ./verify.sh              - Verificar estado de todos los servicios
+• ./diagnose.sh            - Diagnóstico completo con logs
+• ./restart-services.sh    - Reiniciar servicios
+• ./shell.sh <nombre>      - Shell interactivo
+• ./dhcp-status.sh         - Ver estado del DHCP y leases activos
+
+SCRIPTS EN CONTENEDOR srv-backup:
+---------------------------------
+BACKUPS Y RESTAURACIÓN:
+• docker exec srv-backup backup.sh              - Crear backup completo
+• docker exec srv-backup restore.sh [archivo]   - Restaurar desde backup
+• docker exec srv-backup ls -lh /backups        - Listar backups locales
+
+TRANSFERENCIA REMOTA (SFTP):
+• docker exec srv-backup setup_sftp.sh          - Configurar servidor SFTP remoto
+• docker exec srv-backup send_backup_sftp.sh [archivo] - Enviar backup a servidor remoto
+• docker exec srv-backup list_remote_backups.sh - Listar backups en servidor remoto
+• docker exec srv-backup fetch_backup_sftp.sh [archivo] - Descargar backup remoto
+
+TESTS Y MONITOREO:
+• docker exec srv-backup test_connectivity.sh   - Test de conectividad
+• docker exec srv-backup test_failover.sh       - Test de failover/HA
+• docker exec srv-backup cat /var/log/datacenter/backup.log - Ver log de backups
+
+CONTENIDO DE LOS BACKUPS:
+-------------------------
+✓ Bases de datos MySQL completas (srv1, srv2)
+  - Todas las bases de datos
+  - Rutinas, triggers, eventos
+  - Transacciones consistentes
+
+✓ Aplicaciones Laravel (srv1, srv2)
+  - Código fuente completo
+  - Dependencias (vendor/, node_modules/)
+  - Archivos de configuración (.env)
+  - Storage (archivos subidos, cache, sesiones)
+  - Assets compilados
+
+✓ LOGS DEL SISTEMA (NUEVO):
+  - Logs de NGINX (access.log, error.log)
+  - Logs de MySQL (error.log, slow-query.log)
+  - Logs de PHP-FPM
+  - Logs de Laravel (storage/logs/)
+  - Logs del datacenter
+  - Logs de sistema (syslog, auth.log, kern.log)
+  - Logs de Keepalived
+  - Logs de DNSmasq (DNS/DHCP)
+  - Logs de Prometheus/Grafana
+
+✓ Configuraciones de servicios:
+  - NGINX, PHP, MySQL
+  - Keepalived, Samba
+  - Y más...
+
+TRANSFERENCIA SEGURA SFTP:
+--------------------------
+Configuración inicial:
+  1. docker exec -it srv-backup bash
+  2. /usr/local/bin/setup_sftp.sh
+  3. Seguir instrucciones para configurar servidor remoto
+
+Uso diario:
+  - Los backups automáticos (02:00 AM) se transfieren automáticamente
+  - Transferencia manual: send_backup_sftp.sh /backups/backup_xxx.tar.gz
+  - Verificar backups remotos: list_remote_backups.sh
+  - Recuperar backup remoto: fetch_backup_sftp.sh backup_xxx.tar.gz
+
+Ejemplo completo:
+  # Backup local
+  docker exec srv-backup backup.sh
+  
+  # Configurar SFTP (solo primera vez)
+  docker exec -it srv-backup /usr/local/bin/setup_sftp.sh
+  
+  # Enviar backup a servidor remoto
+  docker exec srv-backup send_backup_sftp.sh /backups/latest_backup.tar.gz
+  
+  # Listar backups remotos
+  docker exec srv-backup list_remote_backups.sh
+  
+  # Descargar y restaurar desde remoto
+  docker exec srv-backup fetch_backup_sftp.sh backup_20251118_020000.tar.gz
+  docker exec srv-backup restore.sh /backups/backup_20251118_020000.tar.gz
+
+SEGURIDAD SFTP:
+--------------
+✓ Autenticación basada en claves SSH (sin contraseñas)
+✓ Transferencia cifrada (SSH/SFTP)
+✓ Verificación de integridad (tamaños)
+✓ Logs detallados de todas las transferencias
+✓ Configuración protegida (600 permisos)
+
+SERVICIOS DE MONITOREO:
+-----------------------
+• Prometheus Server:    http://172.30.2.20:9090
+  - Métricas de sistema (CPU, RAM, Disco, Red)
+  - Métricas de MySQL (srv1:9104, srv2:9104)
+  - Métricas de NGINX (srv1:9113, srv2:9113)
+  - Monitoreo HTTP/DNS/ICMP (Blackbox Exporter)
+  - Scraping cada 15 segundos
+
+• Grafana Dashboard:    http://172.30.2.20:3000
+  - Usuario: admin
+  - Password: datacenter2024
+  - Dashboards preconfigurados para infraestructura
+  - Visualización de métricas en tiempo real
+
+• Node Exporters (Puerto 9100):
+  - srv1 (172.30.1.20:9100)
+  - srv2 (172.30.1.21:9100)
+  - srv-monitor (172.30.2.20:9100)
+  - srv-backup (172.30.3.20:9100)
+  - srv-dhcp1/2 (172.30.4.20:9100, 172.30.4.21:9100)
+  - srv-dns1/2 (172.30.4.14:9100, 172.30.4.15:9100)
+
+SERVICIOS DE BACKUP AUTOMATIZADO:
+---------------------------------
+• Servidor: srv-backup (172.30.3.20, 172.30.1.220, 172.30.4.220)
+  - Tri-homed: Acceso a todas las VLANs (backup, services, clients)
+  - Acceso Docker socket para gestión de contenedores
+  - Backups automáticos diarios a las 02:00 AM
+  - Retención: Últimos 7 backups
+  - Monitoreo continuo cada 5 minutos
+  - Tests de conectividad cada hora
+
+• Contenido de backups:
+  - Bases de datos MySQL (srv1 y srv2)
+  - Aplicación Laravel completa
+  - Configuraciones de servicios
+
+• Ubicación: /backups (compartido con host)
+  - latest_backup.tar.gz -> Enlace al último backup
+
+ALTA DISPONIBILIDAD (HA):
+-------------------------
+• Keepalived (VRRP):
+  - VIP Services: 172.30.1.100 (srv1/srv2)
+  - DNS redundante: 172.30.1.14 / 172.30.1.15 (srv-dns1/srv-dns2)
+  - VIP DHCP: 172.30.4.253 (srv-dhcp1/srv-dhcp2)
+  - Health checks cada 5 segundos
+  - Failover automático en segundos
+
+• Verificar estado:
+  docker exec srv1 ip addr show | grep 172.30.1.100
+  docker exec srv1 tail -f /var/log/keepalived/keepalived.log
+
+• Sincronización de archivos:
+  - Rsync bidireccional entre srv1 ↔ srv2
+  - Sincronización cada 30 segundos
+  - Directorios: /var/www/html, /etc/nginx, /srv/samba, /srv/nas
+
+INFRAESTRUCTURA DE RED (Alpine Linux):
+---------------------------------
+• Routers Alpine Linux (Gateway Principal + NAT):
+  - dc_router1: 172.30.{0-4}.10 (MASTER - Gateway único)
+  - dc_router2: 172.30.{0-4}.11 (BACKUP - Gateway secundario)
+  - Función: Único punto de acceso a internet para todos los contenedores
+  - NAT configurado: 172.30.0.0/16 -> Internet (iptables MASQUERADE)
+  - Routing inter-VLAN: Permite comunicación entre todas las VLANs
+  - Sin gateways Docker (.254): Los routers controlan todo el tráfico
+  - IP forwarding habilitado entre VLANs
+  - Acceso: docker exec -it dc_router1 sh
+  - Ultra ligero: ~5MB de imagen, 64-128MB RAM
+
+• Switches Alpine Linux (5 unidades ultra ligeras):
+  - switch_mgmt:     172.30.0.250 (VLAN Gestión)
+  - switch_services: 172.30.1.250 (VLAN Servicios)
+  - switch_monitor:  172.30.2.250 (VLAN Monitoreo)
+  - switch_backup:   172.30.3.250 (VLAN Backup)
+  - switch_clients:  172.30.4.250 (VLAN Clientes)
+  - Acceso: docker exec -it switch_mgmt sh
+
+SERVIDORES LINUX (Ubuntu 22.04):
+--------------------------------
+• DNS Servers:    172.30.1.14 (SRV-DNS1), 172.30.1.15 (SRV-DNS2) - Resolución de nombres
+                  172.30.4.14 (DNS1-Clients), 172.30.4.15 (DNS2-Clients) - DNS para red de clientes
+                  Gateway: 172.30.1.10 (router1) para internet
+• DHCP Servers:   172.30.4.20 (SRV-DHCP1), 172.30.4.21 (SRV-DHCP2) - Asignación automática de IPs
+                  Gateways anunciados: 172.30.4.10 (router1) / 172.30.4.11 (router2)
+• MySQL:          Puerto 3307 (SRV1), Puerto 3308 (SRV2) - Bases de datos MySQL 8.0
+• LDAP:           Puerto 6389 (SRV1), Puerto 7389 (SRV2) - Directorio LDAP
+• Laravel+NGINX:  SRV1 (172.30.1.20), SRV2 (172.30.1.21) - Aplicación web con PHP 8.2
+                  APP_URL=http://sidesi.test, Modo: production
+                  Sincronización de BD automática entre servidores
+                  PHP-FPM reiniciado automáticamente después de instalación
+• PHP 8.2:        Extensiones habilitadas: curl, fileinfo, gd, intl, mbstring, mysqli,
+                  openssl, pdo_mysql, pgsql, ldap, soap, redis, opcache, xsl, zip
+• Base de datos:  MySQL 8.0 (DB: sidesi, User: sidesi_user, Pass: sidesi_pass)
+                  Sincronizada entre SRV1 y SRV2
+• DNS Resolución: sidesi.test -> 172.30.1.100 (VIP Keepalived)
+• VIP DHCP:       172.30.4.253 - IP virtual para servidores DHCP
+• Gateways Routers: 172.30.{0-4}.10 (router1) / 172.30.{0-4}.11 (router2)
+
+ARQUITECTURA DE RED:
+-------------------
+VLANs Configuradas:
+  • vlan_mgmt:     172.30.0.0/24 - Gestión de infraestructura
+  • vlan_services: 172.30.1.0/24 - Servidores y aplicaciones (SRV1, SRV2, DNS, Webtop)
+  • vlan_monitor:  172.30.2.0/24 - Monitoreo y observabilidad
+  • vlan_backup:   172.30.3.0/24 - Respaldos y replicación
+  • vlan_clients:  172.30.4.0/24 - Clientes y estaciones de trabajo (Webtop)
+
+Nota: Clientes conectados solo a vlan_clients, acceso a servidores vía router
+
+Flujo de tráfico:
+  Clientes (vlan_clients) -> Router (172.30.4.10) -> Servidores (vlan_services)
+  
+CONFIGURACIÓN DHCP:
+-------------------
+Red de Clientes (172.30.4.0/24):
+  - Rango DHCP simulado: 172.30.4.50 - 172.30.4.200
+  - IPs estáticas (asignadas en docker-compose):
+    * webtop_xfce: 172.30.4.100 (vlan_clients) / 172.30.1.200 (vlan_services)
+    * webtop_kde:  172.30.4.101 (vlan_clients) / 172.30.1.201 (vlan_services)
+  - Gateways: 172.30.4.10 (router1) / 172.30.4.11 (router2)
+  - DNS: 172.30.4.14, 172.30.4.15, 172.30.1.14, 172.30.1.15
+  - Alta disponibilidad: DHCP1/DHCP2 con Keepalived
+  - Nota: Docker Compose no soporta DHCP real; se usan IPs estáticas en rango DHCP
+
+OPTIMIZACIONES PARA 6GB RAM:
+----------------------------
+• Routers Alpine:       2 × 64 MB = 128 MB (AHORRO: ~1.8 GB vs Ubuntu!)
+• Switches Alpine:      5 × 32 MB = 160 MB (AHORRO: ~1.0 GB vs Ubuntu!)
+• Servidores srv1/srv2: 2 × 1536 MB = 3 GB (con límites configurados)
+• Webtops:              2 × 1024 MB = 2 GB (opcional)
+• DNS/DHCP:             4 × 128 MB = 512 MB
+• Monitor/Backup:       2 × 256 MB = 512 MB
+• TOTAL ESTIMADO:       ~5.3 GB (dejando espacio para el sistema)
+
+Alpine Linux ahorra ~2.8 GB de RAM comparado con routers/switches Ubuntu
+Imagen Alpine: solo ~5MB vs ~200MB de Ubuntu por contenedor
+
+Inicio secuencial por etapas reduce picos de consumo:
+  1. Routers Alpine (crítico para enrutamiento, muy rápido)
+  2. Switches Alpine (infraestructura de conmutación, muy ligero)
+  3. DNS (crítico para resolución)
+  4. Servidores principales (srv1, srv2 con MySQL/Laravel)
+  5. Servicios auxiliares (DHCP, monitoreo, backup)
+  6. Clientes (opcional, se pueden iniciar después)
+
+PRUEBAS DESDE WEBTOP:
+--------------------
+1. Abrir terminal en Webtop (http://localhost:3001 o 3002)
+2. Verificar IPs asignadas: 
+  - eth0: 172.30.4.100 (XFCE) / 172.30.4.101 (KDE) - vlan_clients
+  - eth1: 172.30.1.200 (XFCE) / 172.30.1.201 (KDE) - vlan_services
+3. Verificar DNS: host sidesi.test (debe resolver a 172.30.1.100)
+4. Probar conectividad directa: curl http://172.30.1.100
+5. Acceder a Laravel por dominio: curl http://sidesi.test
+6. Desde Firefox en Webtop: http://sidesi.test
+7. Verificar aplicación: debe mostrar Laravel SIDESI funcionando
+
+SOLUCIÓN DE PROBLEMAS:
+---------------------
+• Si sidesi.test no resuelve: Verificar /etc/hosts en webtop (debe tener entrada 172.30.1.100)
+• Si no hay conectividad: Verificar routing:
+  - docker exec webtop_kde ip route show
+  - Debe tener: "172.30.1.0/24 via 172.30.4.10 dev eth0"
+  - Verificar router: docker exec dc_router1 iptables -L FORWARD -v
+• Si Laravel da error 500: Reiniciar PHP-FPM: docker exec srv1 service php8.2-fpm restart
+• Si base de datos falla: Verificar MySQL corriendo: docker exec srv1 pgrep mysqld
+• Si routing falla: Verificar IP forwarding en router:
+  - docker exec dc_router1 cat /proc/sys/net/ipv4/ip_forward (debe ser 1)
+
+GESTIÓN DE ROUTERS ALPINE:
+---------------------------
+Acceder al router:
+  docker exec -it dc_router1 sh
+
+Verificar configuración:
+  uci show firewall          # Ver configuración de firewall
+  uci show network           # Ver configuración de red
+  iptables -L -n             # Ver reglas de firewall activas
+  cat /proc/sys/net/ipv4/ip_forward  # Debe mostrar "1"
+
+Reiniciar routers Alpine:
+  /etc/init.d/firewall restart
+  /etc/init.d/network restart
+
+Ver estado de interfaces:
+  ip addr
+  ip route
+
+PROBAR ALTA DISPONIBILIDAD:
+---------------------------
+1. Ejecutar: docker stop srv1
+2. Verificar que SRV2 toma el control del VIP 172.30.1.100
+3. Comprobar que Laravel sigue accesible en http://172.30.1.100
+4. Recuperar: docker start srv1
+5. SRV1 recupera automáticamente el VIP (prioridad mayor)
+
+ESCENARIOS DE FALLO:
+-------------------
+🔴 Si SRV1 falla:
+   -> Keepalived detecta fallo en ~3-5 segundos
+   -> VIP (172.30.1.100) se mueve automáticamente a SRV2
+   -> MySQL en SRV2 continúa operando (puerto 3308)
+   -> Laravel en SRV2 atiende peticiones sin interrupción
+   -> Clientes no experimentan corte de servicio
+
+🔵 Cuando SRV1 se recupera:
+   -> Keepalived detecta recuperación
+   -> SRV1 recupera VIP automáticamente (prioridad 100 > 90)
+   -> Servicios en SRV1 se reinician
+   -> Transición transparente para los clientes
+
+🟢 Si dc_router1 falla:
+   -> dc_router2 (Alpine) asume enrutamiento completo
+   -> IP forwarding continúa entre VLANs
+   -> Firewall mantiene políticas de seguridad
+   -> Sin interrupción para clientes
+
+🟡 Si DHCP1 falla:
+   -> DHCP2 asume el rol de MASTER
+   -> VIP DHCP (172.30.4.253) se mueve a DHCP2
+   -> Clientes nuevos obtienen IPs desde DHCP2
+   -> Renovaciones de lease funcionan normalmente
+
+TROUBLESHOOTING:
+---------------
+Si algo no funciona:
+1. Esperar 2-3 minutos (servicios iniciando)
+2. Verificar logs: docker logs <container_name>
+3. Comprobar DNS: docker exec srv-dns1 ps aux | grep dnsmasq
+4. Verificar MySQL: docker exec srv1 mysql -u root -e "SHOW DATABASES;"
+5. Probar conectividad: docker exec webtop_xfce nc -zv 172.30.4.14 53
+6. Ver estado PHP: docker exec srv1 php -v
+7. Verificar extensiones PHP: docker exec srv1 php -m
+8. Revisar Laravel: docker exec srv1 ls -la /var/www/html
+9. Ver logs de failover:
+   docker exec srv1 tail -f /var/log/datacenter/failover.log
+10. Estado MySQL:
+    docker exec srv1 mysql -u root -e "SHOW MASTER STATUS\\G"
+
+Problemas específicos de Alpine:
+11. Verificar IP forwarding en routers:
+    docker exec dc_router1 cat /proc/sys/net/ipv4/ip_forward
+12. Ver reglas de firewall:
+    docker exec dc_router1 iptables -L -n -v
+13. Verificar configuración UCI:
+    docker exec dc_router1 uci show firewall
+14. Revisar interfaces de red:
+    docker exec dc_router1 ip addr
+
+COMANDOS DOCKER:
+---------------
+docker ps                                    # Ver contenedores
+docker exec -it srv1 bash                    # Acceder a SRV1 (Ubuntu)
+docker exec -it dc_router1 sh                # Acceder a Router1 (Alpine)
+docker exec -it switch_services sh           # Acceder a Switch (Alpine)
+docker exec srv1 tail -f /var/log/nginx/access.log              # Ver logs Laravel
+docker restart <contenedor>                  # Reiniciar contenedor
+docker exec srv1 tail -f /var/log/datacenter/services.log
+
+Gestión de recursos:
+docker stats                                 # Ver uso de CPU/RAM en tiempo real
+docker system df                             # Ver espacio usado por Docker
+docker volume ls                             # Ver volúmenes persistentes
+
+================================================

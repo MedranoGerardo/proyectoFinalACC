@@ -1,0 +1,376 @@
+[0;32m✓[0m Construyendo imágenes...
+[0;32m✓[0m 📦 Construyendo imagen Alpine para routers/switches (ligera)...
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile.alpine
+#1 transferring dockerfile: 659B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/alpine:3.19
+#2 ...
+
+#3 [auth] library/alpine:pull token for registry-1.docker.io
+#3 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/alpine:3.19
+#2 DONE 1.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 2B done
+#4 DONE 0.0s
+
+#5 [1/5] FROM docker.io/library/alpine:3.19@sha256:6baf43584bcb78f2e5847d1de515f23499913ac9f12bdf834811a3145eb11ca1
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 9.21kB done
+#6 DONE 0.0s
+
+#7 [3/5] RUN mkdir -p /opt/datacenter /var/log/datacenter
+#7 CACHED
+
+#8 [4/5] COPY entrypoint.sh /opt/datacenter/entrypoint.sh
+#8 CACHED
+
+#9 [2/5] RUN apk add --no-cache     bash     iptables     ip6tables     iproute2     iputils     net-tools     tcpdump     bind-tools     curl     wget     tzdata &&     cp /usr/share/zoneinfo/America/El_Salvador /etc/localtime &&     echo America/El_Salvador > /etc/timezone &&     apk del tzdata
+#9 CACHED
+
+#10 [5/5] RUN chmod +x /opt/datacenter/entrypoint.sh
+#10 CACHED
+
+#11 exporting to image
+#11 exporting layers done
+#11 writing image sha256:9f47267774380f1b71ba71516b22b0cbe50df2f8e53522ef904d48c925d783c9 done
+#11 naming to docker.io/library/dc-alpine:3.19 done
+#11 DONE 0.0s
+[0;32m✓[0m ✓ Imagen Alpine construida exitosamente (~5MB)
+[0;32m✓[0m 📦 Construyendo imagen base Ubuntu para servidores...
+[0;32m✓[0m Esto puede tardar 10-15 minutos en la primera construcción...
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 3.79kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/ubuntu:22.04
+#2 ...
+
+#3 [auth] library/ubuntu:pull token for registry-1.docker.io
+#3 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/ubuntu:22.04
+#2 DONE 1.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 2B done
+#4 DONE 0.0s
+
+#5 [ 1/19] FROM docker.io/library/ubuntu:22.04@sha256:104ae83764a5119017b8e8d6218fa0832b09df65aae7d5a6de29a85d813da2fb
+#5 resolve docker.io/library/ubuntu:22.04@sha256:104ae83764a5119017b8e8d6218fa0832b09df65aae7d5a6de29a85d813da2fb 0.0s done
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 35B done
+#6 DONE 0.0s
+
+#7 [ 8/19] RUN apt-get update && apt-get install -y --no-install-recommends     samba samba-common-bin smbclient cifs-utils     nfs-kernel-server rsync lsyncd &&     apt-get clean && rm -rf /var/lib/apt/lists/*
+#7 CACHED
+
+#8 [15/19] RUN mkdir -p /root/.ssh &&     chmod 700 /root/.ssh &&     ssh-keygen -A
+#8 CACHED
+
+#9 [17/19] WORKDIR /opt/datacenter
+#9 CACHED
+
+#10 [18/19] COPY entrypoint.sh /opt/datacenter/entrypoint.sh
+#10 CACHED
+
+#11 [13/19] RUN curl -sS https://getcomposer.org/installer | php --     --install-dir=/usr/local/bin --filename=composer --version=2.7.1
+#11 CACHED
+
+#12 [12/19] RUN apt-get update && apt-get install -y --no-install-recommends     cups cups-client cups-pdf     prometheus-node-exporter     lvm2 parted gdisk &&     apt-get clean && rm -rf /var/lib/apt/lists/*
+#12 CACHED
+
+#13 [ 7/19] RUN apt-get update && apt-get install -y --no-install-recommends     slapd ldap-utils freeradius freeradius-utils &&     apt-get clean && rm -rf /var/lib/apt/lists/*
+#13 CACHED
+
+#14 [ 3/19] RUN apt-get update && apt-get install -y --no-install-recommends     wget gnupg lsb-release ca-certificates curl software-properties-common &&     apt-get clean && rm -rf /var/lib/apt/lists/*
+#14 CACHED
+
+#15 [ 9/19] RUN apt-get update && apt-get install -y --no-install-recommends     restic borgbackup chrony &&     apt-get clean && rm -rf /var/lib/apt/lists/*
+#15 CACHED
+
+#16 [11/19] RUN apt-get update &&     apt-get install -y --no-install-recommends     mysql-server mysql-client &&     apt-get clean && rm -rf /var/lib/apt/lists/*
+#16 CACHED
+
+#17 [16/19] RUN mkdir -p     /opt/datacenter     /var/log/datacenter     /etc/datacenter     /var/www/html     /var/log/lsyncd     /srv/nas     /srv/samba/shared     /srv/samba/private     /srv/nfs/shared     /var/spool/cups     /etc/cups     /var/log/chrony
+#17 CACHED
+
+#18 [14/19] RUN curl --connect-timeout 30 --max-time 120 -fsSL https://deb.nodesource.com/setup_22.x | bash - &&     apt-get install -y nodejs &&     apt-get clean && rm -rf /var/lib/apt/lists/*
+#18 CACHED
+
+#19 [ 2/19] RUN echo 'Acquire::http::Timeout "30";' > /etc/apt/apt.conf.d/99timeout &&     echo 'Acquire::Retries "3";' >> /etc/apt/apt.conf.d/99timeout &&     echo 'Acquire::http::No-Cache "true";' >> /etc/apt/apt.conf.d/99timeout
+#19 CACHED
+
+#20 [ 4/19] RUN add-apt-repository ppa:ondrej/php -y && apt-get update
+#20 CACHED
+
+#21 [ 5/19] RUN apt-get install -y --no-install-recommends     iproute2 iputils-ping iptables bridge-utils net-tools     procps wget dnsutils vim sudo git tcpdump telnet     netcat-openbsd unzip &&     apt-get clean && rm -rf /var/lib/apt/lists/*
+#21 CACHED
+
+#22 [ 6/19] RUN apt-get update && apt-get install -y --no-install-recommends     dnsmasq bind9 bind9utils bind9-doc     keepalived openssh-server &&     apt-get clean && rm -rf /var/lib/apt/lists/*
+#22 CACHED
+
+#23 [10/19] RUN apt-get update && apt-get install -y --no-install-recommends     nginx php8.2-fpm php8.2-mysql php8.2-cli     php8.2-mbstring php8.2-xml php8.2-curl     php8.2-zip php8.2-gd php8.2-bcmath php8.2-intl     php8.2-soap php8.2-redis php8.2-ldap php8.2-pgsql &&     apt-get clean && rm -rf /var/lib/apt/lists/*
+#23 CACHED
+
+#24 [19/19] RUN chmod +x /opt/datacenter/entrypoint.sh
+#24 CACHED
+
+#25 exporting to image
+#25 exporting layers done
+#25 writing image sha256:637b728a935e8c89e8f9131628889ea19e415a9c336365da5deffc7252b3b96a done
+#25 naming to docker.io/library/dc-base:22.04 done
+#25 DONE 0.0s
+[0;32m✓[0m ✓ Imagen base construida exitosamente
+[0;32m✓[0m ✓ Todos los servicios incluidos en imagen base (incluyendo webserver)
+[0;32m✓[0m Limpiando contenedores y redes anteriores...
+[0;36m->[0m Deteniendo todos los contenedores del datacenter...
+[0;36m->[0m Liberando subredes 172.30.x.x...
+[0;32m✓[0m ✓ Limpieza completada
+[0;32m✓[0m Levantando la infraestructura en etapas (para no saturar la RAM)...
+[0;36m->[0m Etapa 1/5: Arrancando routers Alpine Linux...
+[0;36m->[0m   Iniciando router1...
+ Network dc_compose_vlan_backup  Creating
+ Network dc_compose_vlan_backup  Created
+ Network dc_compose_vlan_clients  Creating
+ Network dc_compose_vlan_clients  Created
+ Network dc_compose_default  Creating
+ Network dc_compose_default  Created
+ Network dc_compose_vlan_mgmt  Creating
+ Network dc_compose_vlan_mgmt  Created
+ Network dc_compose_vlan_services  Creating
+ Network dc_compose_vlan_services  Created
+ Network dc_compose_vlan_monitor  Creating
+ Network dc_compose_vlan_monitor  Created
+ Container dc_router1  Creating
+ Container dc_router1  Created
+ Container dc_router1  Starting
+ Container dc_router1  Started
+[0;36m->[0m   Iniciando router2...
+ Container dc_router2  Creating
+ Container dc_router2  Created
+ Container dc_router2  Starting
+ Container dc_router2  Started
+[0;36m->[0m Etapa 2/5: Arrancando switches Alpine Linux...
+[0;36m->[0m   Iniciando switch_mgmt...
+ Container switch_mgmt  Creating
+ Container switch_mgmt  Created
+ Container switch_mgmt  Starting
+ Container switch_mgmt  Started
+[0;36m->[0m   Iniciando switch_services...
+ Container switch_services  Creating
+ Container switch_services  Created
+ Container switch_services  Starting
+ Container switch_services  Started
+[0;36m->[0m   Iniciando switch_monitor...
+ Container switch_monitor  Creating
+ Container switch_monitor  Created
+ Container switch_monitor  Starting
+ Container switch_monitor  Started
+[0;36m->[0m   Iniciando switch_backup...
+ Container switch_backup  Creating
+ Container switch_backup  Created
+ Container switch_backup  Starting
+ Container switch_backup  Started
+[0;36m->[0m   Iniciando switch_clients...
+ Container switch_clients  Creating
+ Container switch_clients  Created
+ Container switch_clients  Starting
+ Container switch_clients  Started
+[0;36m->[0m Etapa 3/5: Levantando servidores DNS (importante para resolver nombres)...
+[0;36m->[0m   Iniciando srv-dns1...
+ Volume "dc_compose_dns1_data"  Creating
+ Volume "dc_compose_dns1_data"  Created
+ Container srv-dns1  Creating
+ Container srv-dns1  Created
+ Container srv-dns1  Starting
+ Container srv-dns1  Started
+[0;36m->[0m   Iniciando srv-dns2...
+ Volume "dc_compose_dns2_data"  Creating
+ Volume "dc_compose_dns2_data"  Created
+ Container srv-dns2  Creating
+ Container srv-dns2  Created
+ Container srv-dns2  Starting
+ Container srv-dns2  Started
+[0;36m->[0m Etapa 4/5: Arrancando servidores principales (srv1 y srv2 con MySQL y Laravel)...
+ Volume "dc_compose_srv1_nfs"  Creating
+ Volume "dc_compose_srv1_nfs"  Created
+ Volume "dc_compose_srv1_mysql"  Creating
+ Volume "dc_compose_srv1_mysql"  Created
+ Volume "dc_compose_srv1_data"  Creating
+ Volume "dc_compose_srv1_data"  Created
+ Volume "dc_compose_srv1_www"  Creating
+ Volume "dc_compose_srv1_www"  Created
+ Volume "dc_compose_srv1_nas"  Creating
+ Volume "dc_compose_srv1_nas"  Created
+ Container srv1  Creating
+ Container srv1  Created
+ Container srv1  Starting
+ Container srv1  Started
+ Volume "dc_compose_srv2_data"  Creating
+ Volume "dc_compose_srv2_data"  Created
+ Volume "dc_compose_srv2_www"  Creating
+ Volume "dc_compose_srv2_www"  Created
+ Volume "dc_compose_srv2_nas"  Creating
+ Volume "dc_compose_srv2_nas"  Created
+ Volume "dc_compose_srv2_nfs"  Creating
+ Volume "dc_compose_srv2_nfs"  Created
+ Volume "dc_compose_srv2_mysql"  Creating
+ Volume "dc_compose_srv2_mysql"  Created
+ Container srv2  Creating
+ Container srv2  Created
+ Container srv2  Starting
+ Container srv2  Started
+[0;36m->[0m Etapa 5/5: Levantando servicios auxiliares (DHCP, monitoreo, respaldos)...
+[0;36m->[0m   Iniciando srv-dhcp1...
+ Volume "dc_compose_dhcp1_data"  Creating
+ Volume "dc_compose_dhcp1_data"  Created
+ Container srv-dhcp1  Creating
+ Container srv-dhcp1  Created
+ Container srv-dhcp1  Starting
+ Container srv-dhcp1  Started
+[0;36m->[0m   Iniciando srv-dhcp2...
+ Volume "dc_compose_dhcp2_data"  Creating
+ Volume "dc_compose_dhcp2_data"  Created
+ Container srv-dhcp2  Creating
+ Container srv-dhcp2  Created
+ Container srv-dhcp2  Starting
+ Container srv-dhcp2  Started
+[0;36m->[0m   Iniciando srv-monitor...
+ Volume "dc_compose_monitor_data"  Creating
+ Volume "dc_compose_monitor_data"  Created
+ Container srv-monitor  Creating
+ Container srv-monitor  Created
+ Container srv-monitor  Starting
+ Container srv-monitor  Started
+[0;36m->[0m   Iniciando srv-backup...
+ Volume "dc_compose_backup_data"  Creating
+ Volume "dc_compose_backup_data"  Created
+ Container srv-backup  Creating
+ Container srv-backup  Created
+ Container srv-backup  Starting
+ Container srv-backup  Started
+[0;36m->[0m Arrancando clientes webtop (opcional, consume bastante RAM)...
+[0;36m->[0m   Iniciando webtop_xfce...
+ Container switch_clients  Running
+ Container webtop_xfce  Creating
+ Container webtop_xfce  Created
+ Container webtop_xfce  Starting
+ Container webtop_xfce  Started
+[0;36m->[0m   Iniciando webtop_kde...
+ Container switch_clients  Running
+ Container webtop_kde  Creating
+ Container webtop_kde  Created
+ Container webtop_kde  Starting
+ Container webtop_kde  Started
+[0;32m✓[0m ✓ Infraestructura levantada en etapas
+[0;32m✓[0m Esperando que los contenedores estén listos...
+[0;32m✓[0m Configurando routers y switches Alpine Linux...
+[0;36m->[0m Configurando dc_router1 (Alpine con iptables)...
+[0;32m✓[0m ✓ dc_router1 listo
+[0;36m->[0m Configurando dc_router2 (Alpine con iptables)...
+[0;32m✓[0m ✓ dc_router2 listo
+[0;32m✓[0m ✓ switch_mgmt (Alpine Linux) iniciado
+[0;32m✓[0m ✓ switch_services (Alpine Linux) iniciado
+[0;32m✓[0m ✓ switch_monitor (Alpine Linux) iniciado
+[0;32m✓[0m ✓ switch_backup (Alpine Linux) iniciado
+[0;32m✓[0m ✓ switch_clients (Alpine Linux) iniciado
+[0;32m✓[0m Iniciando servicios dentro de contenedores base (servidores Linux)...
+[0;36m->[0m Procesando srv1...
+[0;32m✓[0m ✓ Servicios iniciados en srv1
+[0;36m->[0m Procesando srv2...
+[0;32m✓[0m ✓ Servicios iniciados en srv2
+[0;36m->[0m Procesando srv-monitor...
+[0;32m✓[0m ✓ Servicios iniciados en srv-monitor
+[0;36m->[0m Procesando srv-backup...
+[0;32m✓[0m ✓ Servicios iniciados en srv-backup
+[0;36m->[0m Procesando srv-dhcp1...
+[0;32m✓[0m ✓ Servicios iniciados en srv-dhcp1
+[0;36m->[0m Procesando srv-dhcp2...
+[0;32m✓[0m ✓ Servicios iniciados en srv-dhcp2
+[0;36m->[0m Procesando srv-dns1...
+[0;32m✓[0m ✓ Servicios iniciados en srv-dns1
+[0;36m->[0m Procesando srv-dns2...
+[0;32m✓[0m ✓ Servicios iniciados en srv-dns2
+[0;32m✓[0m Verificando estado inicial de Keepalived (auto-heal)...
+[0;32m✓[0m ✓ Keepalived estabilizado (SRV1 MASTER / SRV2 BACKUP)
+[0;32m✓[0m Configurando sincronización SSH entre servidores...
+[0;32m✓[0m Esperando que servicios DNS estén listos (puede tardar 20-30 segundos en sistemas con 8GB RAM)...
+[0;32m✓[0m Verificando servidores DNS...
+[0;36m->[0m Reiniciando DNSmasq en srv-dns1...
+[0;32m✓[0m ✓ srv-dns1: DNSmasq corriendo
+[0;32m✓[0m ✓ srv-dns1: Resuelve sidesi.test correctamente
+[0;36m->[0m Reiniciando DNSmasq en srv-dns2...
+[0;32m✓[0m ✓ srv-dns2: DNSmasq corriendo
+[0;32m✓[0m ✓ srv-dns2: Resuelve sidesi.test correctamente
+[0;32m✓[0m Verificando IP forwarding en routers Alpine...
+[0;32m✓[0m ✓ dc_router1 (Alpine): IP forwarding activo
+[0;32m✓[0m ✓ dc_router2 (Alpine): IP forwarding activo
+[0;32m✓[0m Configurando red y acceso en clientes...
+[0;36m->[0m Configurando webtop_xfce...
+[0;32m✓[0m ✓ webtop_xfce vlan_clients (eth1): 172.30.4.100
+[0;32m✓[0m ✓ webtop_xfce vlan_services (eth0): 172.30.1.200
+[0;32m✓[0m 📦 Instalando herramientas de red en webtop_xfce...
+[0;32m✓[0m ✓ webtop_xfce: Conectividad a srv1 (web) OK
+[0;32m✓[0m ✓ webtop_xfce: sidesi.test resuelve a 172.30.1.100
+[0;36m->[0m Configurando webtop_kde...
+[0;32m✓[0m ✓ webtop_kde vlan_clients (eth1): 172.30.4.101
+[0;32m✓[0m ✓ webtop_kde vlan_services (eth0): 172.30.1.201
+[0;32m✓[0m 📦 Instalando herramientas de red en webtop_kde...
+[0;32m✓[0m ✓ webtop_kde: Conectividad a srv1 (web) OK
+[0;32m✓[0m ✓ webtop_kde: sidesi.test resuelve a 172.30.1.100
+[0;32m✓[0m Configurando rutas en todos los contenedores (routers como gateway único)...
+[0;36m->[0m Configurando srv1 para usar router1 en vlan_services como gateway...
+[0;32m✓[0m ✓ srv1: Gateway 172.30.1.10 (router1 en vlan_services)
+[0;36m->[0m Configurando srv2 para usar router1 en vlan_services como gateway...
+[0;32m✓[0m ✓ srv2: Gateway 172.30.1.10 (router1 en vlan_services)
+[0;36m->[0m Configurando srv-dns1 para usar router1 en vlan_services como gateway...
+[0;32m✓[0m ✓ srv-dns1: Gateway 172.30.1.10 (router1 en vlan_services)
+[0;36m->[0m Configurando srv-dns2 para usar router1 en vlan_services como gateway...
+[0;32m✓[0m ✓ srv-dns2: Gateway 172.30.1.10 (router1 en vlan_services)
+[0;36m->[0m Configurando srv-dhcp1 para usar router1 en vlan_clients como gateway...
+[0;32m✓[0m ✓ srv-dhcp1: Gateway 172.30.4.10 (router1 en vlan_clients)
+[0;36m->[0m Configurando srv-dhcp2 para usar router1 en vlan_clients como gateway...
+[0;32m✓[0m ✓ srv-dhcp2: Gateway 172.30.4.10 (router1 en vlan_clients)
+[0;36m->[0m Configurando srv-monitor para usar router1 en vlan_monitor como gateway...
+[0;32m✓[0m ✓ srv-monitor: Gateway 172.30.2.10 (router1 en vlan_monitor)
+[0;36m->[0m Configurando srv-backup para usar router1 en vlan_backup como gateway...
+[0;32m✓[0m ✓ srv-backup: Gateway 172.30.3.10 (router1 en vlan_backup)
+[0;36m->[0m Instalando Docker CLI y herramientas de backup en srv-backup...
+[0;36m->[0m Creando scripts de administración en srv-backup...
+[0;32m✓[0m ✓ Scripts de administración instalados en srv-backup
+[0;36m->[0m Instalando Laravel 11 en SRV1 (aguantá, esto tarda 2-3 minutos en máquinas lentas)...
+[0;32m✓[0m ✓ Laravel instalado exitosamente en SRV1
+[0;32m✓[0m ✓ Verificación: Laravel artisan encontrado en SRV1
+[0;36m->[0m Copiando Laravel a SRV2 (puede tardar 1-2 minutos)...
+[0;32m✓[0m ✓ Laravel configurado exitosamente en SRV2
+[0;32m✓[0m ✓ Proceso de instalación de Laravel completado
+[0;36m->[0m Sincronizando base de datos de SRV1 a SRV2...
+[0;32m✓[0m ✓ Base de datos sincronizada correctamente
+[0;36m->[0m Iniciando servicios web (PHP-FPM y NGINX)...
+[0;32m✓[0m ✓ Servicios web reiniciados correctamente
+[0;36m->[0m Esperando a que clientes Webtop estén completamente listos...
+[0;36m->[0m Verificando acceso desde clientes al servidor web...
+[0;32m✓[0m ✓ webtop_xfce: Puede alcanzar servidor web SRV1 (172.30.1.20:80)
+[0;32m✓[0m ✓ webtop_kde: Puede alcanzar servidor web SRV1 (172.30.1.20:80)
+[0;32m✓[0m srv1 está corriendo
+[0;32m✓[0m srv2 está corriendo
+[0;32m✓[0m srv-dhcp1 está corriendo
+[0;32m✓[0m srv-dhcp2 está corriendo
+[0;32m✓[0m webtop_xfce está corriendo
+[0;32m✓[0m webtop_kde está corriendo
+[0;32m✓[0m Keepalived (SRV1) está ACTIVO
+[0;32m✓[0m VIP 172.30.1.100 asignada a SRV1
+[0;32m✓[0m Keepalived (SRV2) está ACTIVO (BACKUP)
+[0;32m✓[0m ✓ Guía guardada en: /home/user/dc_compose/LEEME.txt

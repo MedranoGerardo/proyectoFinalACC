@@ -1,0 +1,49 @@
+FROM ubuntu:22.04
+ENV DEBIAN_FRONTEND=noninteractive
+
+# Configurar mirrors más rápidos
+RUN sed -i 's/archive.ubuntu.com/mirror.us.leaseweb.net/g' /etc/apt/sources.list
+
+# Instalar lo esencial primero
+RUN apt-get update && apt-get install -y \
+    curl wget gnupg ca-certificates lsb-release software-properties-common && \
+    apt-get clean
+
+# Agregar repositorio PPA de PHP 8.2
+RUN add-apt-repository ppa:ondrej/php -y
+
+# MySQL desde repos de Ubuntu
+RUN apt-get update && apt-get install -y \
+    mysql-server mysql-client && \
+    apt-get clean
+
+# Servicios básicos
+RUN apt-get update && apt-get install -y \
+    iproute2 iputils-ping net-tools \
+    nginx php8.2-fpm php8.2-mysql php8.2-pgsql php8.2-cli \
+    php8.2-mbstring php8.2-xml php8.2-curl php8.2-zip \
+    php8.2-gd php8.2-bcmath php8.2-intl php8.2-soap \
+    php8.2-ldap php8.2-redis \
+    dnsmasq samba rsync chrony \
+    openssh-server keepalived \
+    cups ldap-utils mysql-server mysql-client && \
+    apt-get clean && rm -rf /var/lib/apt/lists/*
+
+# PHP 8.2 viene con todas las extensiones necesarias habilitadas por defecto
+
+# Composer
+RUN curl -sS https://getcomposer.org/installer | php -- \
+    --install-dir=/usr/local/bin --filename=composer
+
+# Node.js 22
+RUN curl -fsSL https://deb.nodesource.com/setup_22.x | bash - && \
+    apt-get install -y nodejs && \
+    apt-get clean && rm -rf /var/lib/apt/lists/*
+
+RUN mkdir -p /opt/datacenter /var/www/html /srv/nas /srv/samba/shared
+WORKDIR /opt/datacenter
+
+COPY entrypoint.sh /opt/datacenter/entrypoint.sh
+RUN chmod +x /opt/datacenter/entrypoint.sh
+
+CMD ["/opt/datacenter/entrypoint.sh"]

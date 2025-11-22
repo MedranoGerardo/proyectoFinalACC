@@ -1,0 +1,173 @@
+# =====================================================
+# CONFIGURACIÓN PROMETHEUS - MONITOREO DATACENTER
+# Monitoreo completo de infraestructura y servicios
+# =====================================================
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    datacenter: 'campus'
+    environment: 'production'
+
+# Configuración de alertas (opcional)
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: []
+
+# Reglas de alertas y grabación
+rule_files:
+  # - "alerts/*.yml"
+
+# =====================================================
+# SCRAPE CONFIGS - Recolección de métricas
+# =====================================================
+scrape_configs:
+  # ==================================================
+  # Node Exporters - Métricas del sistema operativo
+  # CPU, RAM, disco, red, etc.
+  # ==================================================
+  - job_name: 'node-exporters'
+    static_configs:
+      - targets:
+          - '172.30.1.20:9100'    # srv1
+          - '172.30.1.21:9100'    # srv2
+          - '172.30.2.20:9100'    # srv-monitor
+        labels:
+          group: 'servidores-principales'
+      
+      - targets:
+          - '172.30.4.20:9100'    # srv-dhcp1
+          - '172.30.4.21:9100'    # srv-dhcp2
+        labels:
+          group: 'servidores-dhcp'
+      
+      - targets:
+          - '172.30.4.14:9100'    # srv-dns1
+          - '172.30.4.15:9100'    # srv-dns2
+        labels:
+          group: 'servidores-dns'
+      
+      - targets:
+          - '172.30.3.20:9100'    # srv-backup
+        labels:
+          group: 'backup-server'
+
+  # ==================================================
+  # MySQL Exporters - Métricas de bases de datos
+  # Queries, conexiones, replicación, etc.
+  # ==================================================
+  - job_name: 'mysql-databases'
+    static_configs:
+      - targets:
+          - '172.30.1.20:9104'    # srv1 MySQL exporter
+          - '172.30.1.21:9104'    # srv2 MySQL exporter
+        labels:
+          service: 'mysql'
+    scrape_interval: 30s
+
+  # ==================================================
+  # NGINX Exporters - Métricas del servidor web
+  # Requests, conexiones activas, upstream, etc.
+  # ==================================================
+  - job_name: 'nginx-webservers'
+    static_configs:
+      - targets:
+          - '172.30.1.20:9113'    # srv1 NGINX exporter
+          - '172.30.1.21:9113'    # srv2 NGINX exporter
+        labels:
+          service: 'nginx'
+    scrape_interval: 10s
+
+  # ==================================================
+  # Blackbox Exporter - Monitoreo de endpoints HTTP
+  # Disponibilidad, tiempo de respuesta, SSL, etc.
+  # ==================================================
+  - job_name: 'blackbox-http'
+    metrics_path: /probe
+    params:
+      module: [http_2xx]
+    static_configs:
+      - targets:
+          - http://172.30.1.20         # srv1 HTTP
+          - http://172.30.1.21         # srv2 HTTP
+          - http://172.30.1.100        # VIP HTTP
+          - http://sidesi.test         # Aplicación Laravel
+        labels:
+          probe: 'http'
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: 172.30.2.20:9115  # Blackbox exporter
+
+  # ==================================================
+  # DNS Monitoring - Resolución DNS
+  # ==================================================
+  - job_name: 'blackbox-dns'
+    metrics_path: /probe
+    params:
+      module: [dns_sidesi]
+    static_configs:
+      - targets:
+          - 172.30.4.14   # srv-dns1
+          - 172.30.4.15   # srv-dns2
+        labels:
+          probe: 'dns'
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: 172.30.2.20:9115
+
+  # ==================================================
+  # ICMP/Ping Monitoring - Disponibilidad de red
+  # ==================================================
+  - job_name: 'blackbox-icmp'
+    metrics_path: /probe
+    params:
+      module: [icmp]
+    static_configs:
+      - targets:
+          - 172.30.1.10    # router1
+          - 172.30.1.11    # router2
+          - 172.30.1.20    # srv1
+          - 172.30.1.21    # srv2
+          - 172.30.1.100   # VIP
+          - 172.30.4.14    # srv-dns1
+          - 172.30.4.15    # srv-dns2
+          - 172.30.4.100   # webtop_xfce (cliente)
+        labels:
+          probe: 'icmp'
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: 172.30.2.20:9115
+
+  # ==================================================
+  # Prometheus Self-Monitoring
+  # ==================================================
+  - job_name: 'prometheus'
+    static_configs:
+      - targets:
+          - 'localhost:9090'
+        labels:
+          service: 'prometheus'
+
+  # ==================================================
+  # Docker Container Metrics (si está disponible)
+  # ==================================================
+  - job_name: 'docker-containers'
+    static_configs:
+      - targets:
+          - '172.30.3.20:9323'    # srv-backup con Docker metrics
+        labels:
+          service: 'docker'
+    scrape_interval: 30s

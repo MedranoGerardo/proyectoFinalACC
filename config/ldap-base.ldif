@@ -1,0 +1,13 @@
+dn: dc=campus,dc=local
+objectClass: top
+objectClass: dcObject
+objectClass: organization
+o: Campus Network
+dc: campus
+
+dn: cn=admin,dc=campus,dc=local
+objectClass: simpleSecurityObject
+objectClass: organizationalRole
+cn: admin
+description: LDAP Administrator
+userPassword: adminpassword
